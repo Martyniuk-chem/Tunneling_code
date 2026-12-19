@@ -2493,13 +2493,13 @@ def MAIN(variant, T, isotopologues=ISOTOPOLOGUES):
         grid = GRID_FOR_ISOTOPOLOGUE(DATA, params)
         r = DYNAMICS(grid, params)
         results.append(r)
-        np.savez(os.path.join(folder, f"cff_{variant}_{isotopologue}_T{T:.0f}.npz"), T=T, **r)
+        np.savez(os.path.join(BASE, f"cff_{variant}_{isotopologue}_T{T:.0f}.npz"), T=T, **r)
     return results
 
 if __name__ == "__main__":
 
     # specify the calculation:
-    temperatures = [273.0, 298.0, 325.0, 350.0, 373.0]
+   
 	res = MAIN(variant="585", 298.0, isotopologues=ISOTOPOLOGUES)
 	
 
