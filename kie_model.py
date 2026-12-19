@@ -1180,7 +1180,7 @@ def SOLVE_STATES(grid, params):
 # =========================
 # 6. Dynamics
 # =========================
-def rho_init_E_half(E, T): #my
+def rho_init_E_half(E, T):
     '''
     Method for computation of rho^(1/2) = exp(-beta (E - E0) / 2) in the energy basis
     '''
@@ -1189,7 +1189,7 @@ def rho_init_E_half(E, T): #my
     rho_half = np.diag(w_half).astype(np.complex128)
     return rho_half
 
-def flux_operator(H, s_grid, kept, E, C, hbar=1.0, s0=0.0): #my
+def flux_operator(H, s_grid, kept, E, C, hbar=1.0, s0=0.0):
     '''
     Method for computation of flux operator F = (i/hbar) [H, P_p], P_p - projector on products (s > s0)
     Input:
@@ -1216,7 +1216,7 @@ def flux_operator(H, s_grid, kept, E, C, hbar=1.0, s0=0.0): #my
     F_E = C.T @ (F @ C)
     return F_E
 
-def yamamoto_miller_E(E, F, T, t): #my
+def yamamoto_miller_E(E, F, T, t):
     '''
     Method for computation of C_ff(t) = Re Tr[rho^(1/2) F rho^(1/2) F(t)] on CPU
     Input:
@@ -1460,7 +1460,7 @@ def DYNAMICS(grid, params):
     result["I_tp"] = I_tp
     result["I_plus"] = I_plus
     result["I_minus"] = I_minus
-    result["ratio_plateau"] = I_tp / I_plus           # ξ = (I₊ + I₋) / I₊
+    result["ratio_plateau"] = I_tp / I_plus           # x = (I₊ + I₋) / I₊
     result["Q_C"] = Q_C
     result["Q_r"] = Q_r
     result["eps"] = eps
