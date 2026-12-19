@@ -2475,13 +2475,12 @@ def MAIN_ALL_PAIR_VECTORS(T, folder="all_pair_vectors", isotopologues=ISOTOPOLOG
             save_lines(lines, all_modes_table(tag, T, folder, isotopologues))
 
 
-def MAIN(variant, T, folder=".", isotopologues=ISOTOPOLOGUES):
+def MAIN(variant, T, isotopologues=ISOTOPOLOGUES):
     '''
     Method for computation of dynamics for all isotopologues at temperature T
     Input:
         - variant - set of explicit modes
         - T - temperature, K
-        - folder - existing folder for .npz (current folder by default)
         - isotopologues - list of isotopologues, for example ["PhCH2OH"] (all by default)
     Output:
         - results - list of dictionaries from DYNAMICS in the order of isotopologues
@@ -2500,13 +2499,9 @@ def MAIN(variant, T, folder=".", isotopologues=ISOTOPOLOGUES):
 if __name__ == "__main__":
 
     # specify the calculation:
-    #   "scan_s0"    - scan of dividing surface
-    #   "scan_T"     - full dynamics at each T
-    #   "saved_T"    - dynamics at each T from saved E and F_E
-    #   "contracted" - contracted basis (requires run_nozpe.py)
     temperatures = [273.0, 298.0, 325.0, 350.0, 373.0]
-	res = MAIN(variant="585", 298.0, folder=".", isotopologues=ISOTOPOLOGUES)
+	res = MAIN(variant="585", 298.0, isotopologues=ISOTOPOLOGUES)
 	
 
-    print(f"{r}")
+    print(f"{res}")
    
