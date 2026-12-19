@@ -1501,9 +1501,7 @@ def isotope_effects(res, T, K_RATIO):
     beta = 1.0 / (kB * T)
     HH, DD, Htr, Dtr = res
     kH_kD = HH["k"] / DD["k"]
-    rate_H = Htr["I_tp"] * np.exp(-beta * Htr["eps"])
-    rate_D = Dtr["I_tp"] * np.exp(-beta * Dtr["eps"])
-    pie = rate_H / rate_D
+    pie = Htr["k"] / Dtr["k"]
     return kH_kD, pie
 
 
