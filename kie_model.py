@@ -1510,6 +1510,6 @@ def isotope_effects(res, T, K_RATIO):
 #an example how to do simulation with one explicit mode
 res = MAIN("585", 298.0, ISOTOPOLOGUES)
 kH_kD, pie = isotope_effects(res, 298.0, K_RATIO_298)
-kie = K_RATIO * kH_kD
+kie = K_RATIO_298 * kH_kD
 print(f"KIE = {kie}, PIE = {pie}")
    
