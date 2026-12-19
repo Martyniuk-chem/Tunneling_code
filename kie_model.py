@@ -1,6 +1,4 @@
 import os
-import sys
-import importlib.util
 import numpy as np
 from scipy.interpolate import CubicSpline
 from scipy.sparse import diags
@@ -430,7 +428,7 @@ def ort_lowdin(e):
     S_inv_sqrt = U @ np.diag(1.0 / np.sqrt(sigma)) @ U.T
     return e @ S_inv_sqrt
 
-def removed_space(t, trrot): #my
+def removed_space(t, trrot): 
     '''
     Method for building the space removed from transverse modes
     Input:
@@ -520,7 +518,7 @@ def reorder_modes(e_list, K_list, explicit_modes):
         K_ordered_list.append(K_list[i][np.ix_(order, order)])
     return e_ordered_list, K_ordered_list
 
-def curvature_from_tangents(tangents, s, e_explicit_list): #my
+def curvature_from_tangents(tangents, s, e_explicit_list): 
     '''
     Method for computation of path curvature along explicit modes: kappa_k = e_k * dt/ds
     Output:
@@ -542,7 +540,7 @@ def curvature_from_tangents(tangents, s, e_explicit_list): #my
         kappa_list.append(kappa)
     return kappa_list
 
-def bath_zpe(K_ordered_list, n_explicit): #my
+def bath_zpe(K_ordered_list, n_explicit): 
     '''
     Method for computation of bath ZPE: 1/2 Tr sqrt(K) - 1/2 Tr sqrt(K_AA),
     negative eigenvalues are replaced with 0
@@ -1478,7 +1476,7 @@ def MAIN(variant, T, isotopologues=ISOTOPOLOGUES):
     Output:
         - results - list of dictionaries from DYNAMICS in the order of isotopologues
     '''
-    DATA = np.load("data.npz")
+    DATA = np.load(DATA_PATH)
     results = []
     for isotopologue in isotopologues:
         params = PARAMETERS(variant, isotopologue)
@@ -1487,9 +1485,31 @@ def MAIN(variant, T, isotopologues=ISOTOPOLOGUES):
         r = DYNAMICS(grid, params)
         results.append(r)
         np.savez(os.path.join(BASE, f"cff_{variant}_{isotopologue}_T{T:.0f}.npz"), T=T, **r)
+        
     return results
+    
+def isotope_effects(res, T, K_RATIO):
+    '''
+    Method for computation of isotope effects
+    Input:
+        - res - list of results in the order of ISOTOPOLOGUES
+        - T - temperature, K
+    Output:
+        - kH_kD - k(PhCH2OH) / k(PhCD2OH)
+        - pie - product isotope effect
+    '''
+    beta = 1.0 / (kB * T)
+    HH, DD, Htr, Dtr = res
+    kH_kD = HH["k"] / DD["k"]
+    rate_H = Htr["I_tp"] * np.exp(-beta * Htr["eps"])
+    rate_D = Dtr["I_tp"] * np.exp(-beta * Dtr["eps"])
+    pie = rate_H / rate_D
+    return kH_kD, pie
+
 
 #an example how to do simulation with one explicit mode
 res = MAIN("585", 298.0, ISOTOPOLOGUES)
-print(f"{res}")
+kH_kD, pie = isotope_effects(res, 298.0, K_RATIO_298)
+kie = K_RATIO * kH_kD
+print(f"KIE = {kie}, PIE = {pie}")
    
