@@ -2124,98 +2124,6 @@ def SCAN_T(variant, temperatures, folder):
     save_lines(table, os.path.join(folder, f"cff_{variant}_T.out"))
     print("\n".join(table), flush=True)
 
-def SAVED_T(variant, temperatures, folder):
-    '''
-    Method for computation of C_ff at each temperature from saved E and F_E (without diagonalization)
-    Input:
-        - variant - set of explicit modes
-        - temperatures - list of temperatures, K
-        - folder - folder with code_<variant>_zpe_kappa_contr_<isotopologue>.npz, results are saved here too
-    '''
-    table = []
-    table.append(f"variant = {variant}, zpe, κ — temperature dependence")
-    table.append(
-        f"{'T, K':>6} {'k HH':>12} {'k DD':>12} {'k Htr':>12} {'k Dtr':>12} {'kH/kD':>8} {'PIE':>8}  "
-        f"(I++I-)/I+: HH DD Htr Dtr"
-    )
-
-    for T in temperatures:
-        out_dir = os.path.join(folder, f"T{T:.0f}")
-        os.makedirs(out_dir, exist_ok=True)
-
-        res = []
-        for iso in ISOTOPOLOGUES:
-            params = PARAMETERS(variant, iso)
-            params["T"] = T
-            path = os.path.join(folder, f"code_{variant}_zpe_kappa_contr_{iso}.npz")
-            d = np.load(path)
-
-            r = ANALYSIS_CFF([path], params)[0]
-            r["Q_C"] = Q_C_at_T(d["E_low"], d["weight_C"], T)
-            r["k"] = r["I_tp"] / r["Q_C"]
-            r["eps"] = float(d["eps"])
-            res.append(r)
-
-            np.savez(
-                os.path.join(out_dir, f"cff_{variant}_{iso}_T{T:.0f}.npz"),
-                t=r["t"],
-                C_ff=r["C_ff"],
-                I=r["I"],
-                gamma=r["gamma"],
-                i_p=r["i_p"],
-                t_p=r["t_p"],
-                I_tp=r["I_tp"],
-                I_plus=r["I_plus"],
-                I_minus=r["I_minus"],
-                ratio_plateau=r["ratio_plateau"],
-                ratio_minus=r["ratio_minus"],
-                Q_C=r["Q_C"],
-                k=r["k"],
-                eps=r["eps"],
-                T=T,
-                source=path
-            )
-
-        kH_kD, pie = isotope_effects(res, T)
-        lines = []
-        lines.append(f"variant = {variant}, zpe, κ; T = {T:.0f} K")
-        lines.append(
-            f"{'isotopologue':<12} {'t_p':>8} {'I(t_p)':>12} {'Q_C':>9} {'k=I/Q_C':>12} "
-            f"{'I+':>12} {'I-':>12} {'(I++I-)/I+':>10}"
-        )
-        for i in range(len(ISOTOPOLOGUES)):
-            r = res[i]
-            lines.append(
-                f"{ISOTOPOLOGUES[i]:<12} {r['t_p']:8.0f} {r['I_tp']:12.5e} {r['Q_C']:9.5f} {r['k']:12.5e} "
-                f"{r['I_plus']:12.5e} {r['I_minus']:12.5e} {r['ratio_plateau']:10.5f}"
-            )
-        lines.append(
-            f"kH/kD = {kH_kD:.4f}; PIE = {pie:.4f}; "
-            f"KIE = kH/kD · K_H/K_D (K_H/K_D = {K_RATIO_298:.3f} only at 298 K: {K_RATIO_298 * kH_kD:.3f})"
-        )
-        save_lines(lines, os.path.join(out_dir, f"cff_{variant}_T{T:.0f}.out"))
-        print("\n".join(lines), flush=True)
-
-        PLOT_CFF(res, ISOTOPOLOGUES, os.path.join(out_dir, f"cff_{variant}_T{T:.0f}.png"), T=T)
-        PLOT_CFF_NORM(res, ISOTOPOLOGUES, os.path.join(out_dir, f"cff_int_norm_{variant}_T{T:.0f}.png"), T=T)
-
-        HH, DD, Htr, Dtr = res
-        table.append(
-            f"{T:6.0f} {HH['k']:12.4e} {DD['k']:12.4e} {Htr['k']:12.4e} {Dtr['k']:12.4e} {kH_kD:8.4f} {pie:8.4f}  "
-            f"{HH['ratio_plateau']:.3f} {DD['ratio_plateau']:.3f} {Htr['ratio_plateau']:.3f} {Dtr['ratio_plateau']:.3f}"
-        )
-
-    save_lines(table, os.path.join(folder, f"cff_{variant}_T.out"))
-    print("\n".join(table), flush=True)
-
-    k, ratio = K_OF_T(folder, variant, temperatures)
-    WRITE_K_OF_T(temperatures, k, ratio, os.path.join(folder, f"k_T_{variant}.out"))
-    PLOT_ARRHENIUS(temperatures, k, ISOTOPOLOGUES, os.path.join(folder, f"arrhenius_{variant}.png"))
-    PLOT_CFF_NORM_T(folder, variant, temperatures, k, os.path.join(folder, f"cff_int_norm_{variant}_T.png"))
-    PLOT_CFF_NORM_T(folder, variant, temperatures, k, os.path.join(folder, f"cff_int_norm_{variant}_T_3000.png"), t_max=3000.0)
-    PLOT_RECROSSING_T(folder, variant, temperatures, k, os.path.join(folder, f"recrossing_{variant}_T.png"))
-    PLOT_PLATEAU_T(folder, variant, temperatures, os.path.join(folder, f"plateau_{variant}_T.png"))
-
 def load_run_nozpe():
     '''
     Method for loading run_nozpe.py (contracted basis)
@@ -2574,9 +2482,9 @@ if __name__ == "__main__":
     #   "scan_T"     - full dynamics at each T
     #   "saved_T"    - dynamics at each T from saved E and F_E
     #   "contracted" - contracted basis (requires run_nozpe.py)
-    temperatures = [273.0, 298.0, 325.0, 350.0, 375.0]
+    temperatures = [273.0, 298.0, 325.0, 350.0, 373.0]
 	
-    r = SCAN_T("zpve", temperatures, folder)
+    calc = SCAN_T("zpve", temperatures, folder)
 
     print(f"{r}")
 
@@ -2584,12 +2492,7 @@ if __name__ == "__main__":
         VARIATE("zpve", 298.0, "results/zpve_scan")
 
     elif calc == "scan_T":
-        temperatures = [100.0, 125.0, 150.0, 175.0, 200.0, 225.0, 250.0, 273.0, 298.0, 325.0,
-                        350.0, 373.0, 400.0, 450.0, 500.0, 625.0, 650.0, 675.0, 700.0]
+        temperatures = [273.0, 298.0, 325.0, 350.0, 373.0]
         SCAN_T("zpve", temperatures, "results/zpve_test")
-
-    elif calc == "saved_T":
-        temperatures = [25.0, 75.0, 100.0, 150.0, 175.0]
-        SAVED_T("585_218", temperatures, "/home/quant/arch_org_2/5_no+_bnoh/kie/code/final/results/218_585")
 
    
