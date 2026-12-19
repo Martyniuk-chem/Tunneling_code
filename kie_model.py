@@ -2475,6 +2475,28 @@ def MAIN_ALL_PAIR_VECTORS(T, folder="all_pair_vectors", isotopologues=ISOTOPOLOG
             save_lines(lines, all_modes_table(tag, T, folder, isotopologues))
 
 
+def MAIN(variant, T, folder=".", isotopologues=ISOTOPOLOGUES):
+    '''
+    Method for computation of dynamics for all isotopologues at temperature T
+    Input:
+        - variant - set of explicit modes
+        - T - temperature, K
+        - folder - existing folder for .npz (current folder by default)
+        - isotopologues - list of isotopologues, for example ["PhCH2OH"] (all by default)
+    Output:
+        - results - list of dictionaries from DYNAMICS in the order of isotopologues
+    '''
+    DATA = np.load("data.npz")
+    results = []
+    for isotopologue in isotopologues:
+        params = PARAMETERS(variant, isotopologue)
+        params["T"] = T
+        grid = GRID_FOR_ISOTOPOLOGUE(DATA, params)
+        r = DYNAMICS(grid, params)
+        results.append(r)
+        np.savez(os.path.join(folder, f"cff_{variant}_{isotopologue}_T{T:.0f}.npz"), T=T, **r)
+    return results
+
 if __name__ == "__main__":
 
     # specify the calculation:
@@ -2483,16 +2505,8 @@ if __name__ == "__main__":
     #   "saved_T"    - dynamics at each T from saved E and F_E
     #   "contracted" - contracted basis (requires run_nozpe.py)
     temperatures = [273.0, 298.0, 325.0, 350.0, 373.0]
+	res = MAIN(variant="585", 298.0, folder=".", isotopologues=ISOTOPOLOGUES)
 	
-    calc = SCAN_T("zpve", temperatures, folder)
 
     print(f"{r}")
-
-    if calc == "scan_s0":
-        VARIATE("zpve", 298.0, "results/zpve_scan")
-
-    elif calc == "scan_T":
-        temperatures = [273.0, 298.0, 325.0, 350.0, 373.0]
-        SCAN_T("zpve", temperatures, "results/zpve_test")
-
    
