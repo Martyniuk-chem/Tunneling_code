@@ -5,9 +5,7 @@ import numpy as np
 from scipy.interpolate import CubicSpline
 from scipy.sparse import diags
 from scipy.sparse.linalg import eigsh
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATA_PATH = os.path.join(BASE, "data.npz")
@@ -1492,6 +1490,6 @@ def MAIN(variant, T, isotopologues=ISOTOPOLOGUES):
     return results
 
 #an example how to do simulation with one explicit mode
-res = MAIN(variant="585", 298.0, isotopologues=ISOTOPOLOGUES)
+res = MAIN("585", 298.0, ISOTOPOLOGUES)
 print(f"{res}")
    
