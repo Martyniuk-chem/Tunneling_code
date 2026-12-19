@@ -2499,12 +2499,7 @@ def MAIN(variant, T, isotopologues=ISOTOPOLOGUES):
         np.savez(os.path.join(BASE, f"cff_{variant}_{isotopologue}_T{T:.0f}.npz"), T=T, **r)
     return results
 
-if __name__ == "__main__":
-
-    # specify the calculation:
-   
-	res = MAIN(variant="585", 298.0, isotopologues=ISOTOPOLOGUES)
-	
-
-    print(f"{res}")
+#an example how to do simulation with one explicit mode
+res = MAIN(variant="585", 298.0, isotopologues=ISOTOPOLOGUES)
+print(f"{res}")
    
